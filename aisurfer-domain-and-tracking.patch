@@ -1,0 +1,862 @@
+From e65234663f9ce2fe12024394a76e4f5e1cc86ffd Mon Sep 17 00:00:00 2001
+From: Cursor Agent <cursoragent@cursor.com>
+Date: Sun, 13 Dec 2026 01:45:51 +0000
+Subject: [PATCH] Point the site at aisurfer.surf and allow visitor analytics.
+
+Replace the retired otdaisurfer.surf origin across the app, docs, and tests, and update the content security policy so Google Analytics, Cloudflare Web Analytics, and HubSpot tracking can run.
+---
+ .env.example                                  |  2 +-
+ README.md                                     |  4 ++--
+ api/quickstart.md                             |  2 +-
+ docs.json                                     | 10 +++++-----
+ docs/knowledge-hub/aeo-geo.md                 |  4 ++--
+ docs/knowledge-hub/agents/overview.md         |  4 ++--
+ docs/knowledge-hub/pricing.md                 |  4 ++--
+ docs/launch/first-client-outreach.md          | 20 +++++++++----------
+ docs/launch/first-outreach-shortlist.md       | 14 ++++++-------
+ docs/launch/prospect-follow-up-playbook.md    |  4 ++--
+ .../plans/2026-09-13-landing-page-funnel.md   |  4 ++--
+ .../2026-09-13-landing-page-funnel-design.md  |  2 +-
+ functions/api/ai-fin/chat.test.ts             |  4 ++--
+ functions/api/ai-fin/chat.ts                  |  4 ++--
+ functions/api/launch-readiness.test.ts        |  8 ++++----
+ functions/api/site-health.test.ts             |  6 +++---
+ functions/api/site-health.ts                  |  2 +-
+ functions/api/wave-starter-intake.test.ts     |  2 +-
+ functions/api/wave-starter-session.test.ts    |  2 +-
+ functions/catchall-spa.test.ts                |  2 +-
+ functions/route-status.test.ts                |  2 +-
+ index.html                                    |  3 +++
+ package.json                                  |  2 +-
+ public/_headers                               |  3 +--
+ .../index.html                                |  2 +-
+ .../index.html                                |  2 +-
+ public/blog/christmas-edition/index.html      |  2 +-
+ public/blog/index.html                        |  2 +-
+ public/blog/our-story/index.html              |  2 +-
+ public/episodes/index.html                    |  2 +-
+ src/RouterApp.test.tsx                        |  2 +-
+ src/components/liveWaveCheckLinks.test.ts     |  2 +-
+ src/pages/auth/Login.test.tsx                 |  2 +-
+ src/pages/auth/Login.tsx                      |  2 +-
+ src/pages/auth/authReturn.test.ts             | 12 +++++------
+ src/server/security.ts                        |  4 ++--
+ src/worker/index.ts                           |  6 +++---
+ tests/apiSecurityEndpoints.test.ts            |  6 +++---
+ 38 files changed, 82 insertions(+), 80 deletions(-)
+
+diff --git a/.env.example b/.env.example
+index de5a601..5259b10 100644
+--- a/.env.example
++++ b/.env.example
+@@ -42,7 +42,7 @@ AI_SURFER_API_KEY=
+ # Production defaults to requiring the key. Set explicitly for local/dev behavior.
+ AI_SURFER_REQUIRE_API_KEY=false
+ # Comma-separated origins allowed by CORS.
+-AI_SURFER_ALLOWED_ORIGINS=https://otdaisurfer.surf,https://www.otdaisurfer.surf,http://localhost:5173
++AI_SURFER_ALLOWED_ORIGINS=https://aisurfer.surf,https://www.aisurfer.surf,http://localhost:5173
+ # Per-process API rate limit.
+ AI_SURFER_RATE_LIMIT=60
+ AI_SURFER_RATE_WINDOW_SECONDS=60
+diff --git a/README.md b/README.md
+index cd41281..56d289d 100644
+--- a/README.md
++++ b/README.md
+@@ -106,7 +106,7 @@ Cloudflare deploys from the connected GitHub repository.
+ 
+ `POST /api/site-health` uses Cloudflare Browser Run Quick Actions to capture the live AI SURFER homepage as a screenshot, Markdown, and accessibility tree.
+ 
+-The endpoint is fixed to `https://otdaisurfer.surf/` and requires an internal bearer key so public callers cannot spend Browser Run time.
++The endpoint is fixed to `https://aisurfer.surf/` and requires an internal bearer key so public callers cannot spend Browser Run time.
+ 
+ Configure these encrypted Cloudflare Pages environment variables:
+ 
+@@ -117,7 +117,7 @@ Configure these encrypted Cloudflare Pages environment variables:
+ Example:
+ 
+ ```bash
+-curl -X POST https://otdaisurfer.surf/api/site-health \
++curl -X POST https://aisurfer.surf/api/site-health \
+   -H "Authorization: Bearer $SITE_HEALTH_API_KEY"
+ ```
+ 
+diff --git a/api/quickstart.md b/api/quickstart.md
+index cde2c1e..0b22bcd 100644
+--- a/api/quickstart.md
++++ b/api/quickstart.md
+@@ -6,7 +6,7 @@ description: "Make your first AI SURFER API call, save a lead, start an audit, a
+ Get from **zero to a working AI SURFER API call in about five minutes**.
+ 
+ <p align="center">
+-  <img src="https://otdaisurfer.surf/images/ai-surfer-tech-emblem.jpg" alt="Ocean Tide Drop AI SURFER technology emblem" width="420" />
++  <img src="https://aisurfer.surf/images/ai-surfer-tech-emblem.jpg" alt="Ocean Tide Drop AI SURFER technology emblem" width="420" />
+ </p>
+ 
+ ## 1. Start the API
+diff --git a/docs.json b/docs.json
+index 6ded2f0..6721231 100644
+--- a/docs.json
++++ b/docs.json
+@@ -21,7 +21,7 @@
+     "links": [
+       {
+         "label": "Main Website",
+-        "href": "https://otdaisurfer.surf/"
++        "href": "https://aisurfer.surf/"
+       },
+       {
+         "type": "github",
+@@ -31,12 +31,12 @@
+     "primary": {
+       "type": "button",
+       "label": "Free AI Wave Check",
+-      "href": "https://otdaisurfer.surf/wave-check"
++      "href": "https://aisurfer.surf/wave-check"
+     }
+   },
+   "footer": {
+     "socials": {
+-      "website": "https://otdaisurfer.surf/",
++      "website": "https://aisurfer.surf/",
+       "github": "https://github.com/otdaisurfer/AI-Surfer-"
+     },
+     "links": [
+@@ -45,11 +45,11 @@
+         "items": [
+           {
+             "label": "Main Website",
+-            "href": "https://otdaisurfer.surf/"
++            "href": "https://aisurfer.surf/"
+           },
+           {
+             "label": "Free AI Wave Check",
+-            "href": "https://otdaisurfer.surf/wave-check"
++            "href": "https://aisurfer.surf/wave-check"
+           }
+         ]
+       },
+diff --git a/docs/knowledge-hub/aeo-geo.md b/docs/knowledge-hub/aeo-geo.md
+index 8a54dcd..5e7cd1b 100644
+--- a/docs/knowledge-hub/aeo-geo.md
++++ b/docs/knowledge-hub/aeo-geo.md
+@@ -153,12 +153,12 @@ Strong AEO/GEO work can improve the chances that a business's information is:
+ 
+ ## Recommended Starting Point
+ 
+-If you are not sure whether AI-search visibility is your biggest opportunity, begin with the [**Free AI Wave Check**](https://otdaisurfer.surf/wave-check).
++If you are not sure whether AI-search visibility is your biggest opportunity, begin with the [**Free AI Wave Check**](https://aisurfer.surf/wave-check).
+ 
+ If visibility is already the priority, move directly into the **AEO Wave Audit**.
+ 
+ <CardGroup cols={2}>
+-  <Card title="Take the Free AI Wave Check" icon="wave-square" href="https://otdaisurfer.surf/wave-check">
++  <Card title="Take the Free AI Wave Check" icon="wave-square" href="https://aisurfer.surf/wave-check">
+     Find out whether visibility, lead flow, automation, support, or another area should come first.
+   </Card>
+ 
+diff --git a/docs/knowledge-hub/agents/overview.md b/docs/knowledge-hub/agents/overview.md
+index a3fbd05..8264fd3 100644
+--- a/docs/knowledge-hub/agents/overview.md
++++ b/docs/knowledge-hub/agents/overview.md
+@@ -12,7 +12,7 @@ The goal is not to hand a business owner a generic chatbot and say, “good luck
+ The goal is to match the right AI specialist to the right problem.
+ 
+ <Tip>
+-  Start with the [**Free AI Wave Check**](https://otdaisurfer.surf/wave-check) when you are not sure which specialist fits. If AI-search visibility is already the priority, use the **AEO Wave Audit**.
++  Start with the [**Free AI Wave Check**](https://aisurfer.surf/wave-check) when you are not sure which specialist fits. If AI-search visibility is already the priority, use the **AEO Wave Audit**.
+ </Tip>
+ 
+ ## Meet the Crew
+@@ -227,7 +227,7 @@ The AI SURFER journey is:
+ Different agents can support different stages, but the system should always stay focused on the outcome rather than the technology.
+ 
+ <CardGroup cols={2}>
+-  <Card title="Start the Free AI Wave Check" icon="wave-square" href="https://otdaisurfer.surf/wave-check">
++  <Card title="Start the Free AI Wave Check" icon="wave-square" href="https://aisurfer.surf/wave-check">
+     Find the strongest opportunity and let AI SURFER recommend the right specialist.
+   </Card>
+ 
+diff --git a/docs/knowledge-hub/pricing.md b/docs/knowledge-hub/pricing.md
+index 635cc6f..f822d77 100644
+--- a/docs/knowledge-hub/pricing.md
++++ b/docs/knowledge-hub/pricing.md
+@@ -12,7 +12,7 @@ The goal is not to push every business into the biggest package.
+ The goal is to match the business to the **smallest useful implementation that can create a meaningful result**.
+ 
+ <Tip>
+-  Not sure which offer fits? Start with the [**Free AI Wave Check**](https://otdaisurfer.surf/wave-check) and let the strongest opportunity guide the recommendation.
++  Not sure which offer fits? Start with the [**Free AI Wave Check**](https://aisurfer.surf/wave-check) and let the strongest opportunity guide the recommendation.
+ </Tip>
+ 
+ ## Compare the Offers
+@@ -137,7 +137,7 @@ The current public buying path is:
+ This keeps the funnel simple while protecting larger implementations from being sold without enough context.
+ 
+ <CardGroup cols={2}>
+-  <Card title="Start the Free AI Wave Check" icon="wave-square" href="https://otdaisurfer.surf/wave-check">
++  <Card title="Start the Free AI Wave Check" icon="wave-square" href="https://aisurfer.surf/wave-check">
+     Find the strongest AI opportunity before choosing a package.
+   </Card>
+ 
+diff --git a/docs/launch/first-client-outreach.md b/docs/launch/first-client-outreach.md
+index 42d0659..ef9b164 100644
+--- a/docs/launch/first-client-outreach.md
++++ b/docs/launch/first-client-outreach.md
+@@ -6,7 +6,7 @@ Drive busy local business owners into the **Free AI Wave Check**, then follow up
+ 
+ Primary CTA:
+ 
+-**Start the Free AI Wave Check → https://otdaisurfer.surf/wave-check**
++**Start the Free AI Wave Check → https://aisurfer.surf/wave-check**
+ 
+ Do not lead with all three paid offers. Let the Wave Check diagnose the first problem, then route the prospect into Wave Starter, Wave Builder, or Tsunami Growth.
+ 
+@@ -42,7 +42,7 @@ Answer five quick business questions and get a practical read on your biggest AI
+ No giant tech project. No guessing.
+ 
+ Start here:
+-https://otdaisurfer.surf/wave-check
++https://aisurfer.surf/wave-check
+ 
+ ### Day 2 — Lead Leak
+ 
+@@ -55,7 +55,7 @@ A good lead comes in, waits too long, gets one reply, then disappears into the t
+ The Free AI Wave Check looks at where your business may be leaking opportunities and shows you what to fix first.
+ 
+ Start your free check:
+-https://otdaisurfer.surf/wave-check
++https://aisurfer.surf/wave-check
+ 
+ ### Day 3 — Time Leak
+ 
+@@ -70,7 +70,7 @@ Moving information between tools?
+ AI is most useful when it removes a real business bottleneck.
+ 
+ The Free AI Wave Check helps identify that bottleneck:
+-https://otdaisurfer.surf/wave-check
++https://aisurfer.surf/wave-check
+ 
+ ### Day 4 — AI Search Visibility
+ 
+@@ -81,7 +81,7 @@ Can those systems clearly understand what your business does, who it serves, and
+ AI SURFER looks at visibility and business operations together so you are not optimizing one tiny piece while ignoring the rest.
+ 
+ Find your biggest opportunity:
+-https://otdaisurfer.surf/wave-check
++https://aisurfer.surf/wave-check
+ 
+ ### Day 5 — What You Get
+ 
+@@ -98,7 +98,7 @@ You get:
+ - a clear implementation path
+ 
+ Take the free Wave Check:
+-https://otdaisurfer.surf/wave-check
++https://aisurfer.surf/wave-check
+ 
+ ### Day 6 — Small First Step
+ 
+@@ -112,7 +112,7 @@ One customer-support bottleneck reduced.
+ One visibility gap fixed.
+ 
+ The Free AI Wave Check helps you find that first wave:
+-https://otdaisurfer.surf/wave-check
++https://aisurfer.surf/wave-check
+ 
+ ### Day 7 — Invitation
+ 
+@@ -124,7 +124,7 @@ It takes five questions and gives you a clear next move.
+ 
+ 🌊 Ride the Wave. Grow with AI.
+ 
+-https://otdaisurfer.surf/wave-check
++https://aisurfer.surf/wave-check
+ 
+ ---
+ 
+@@ -135,7 +135,7 @@ Hey! I’m launching Ocean Tide Drop AI SURFER to help small and local businesse
+ I built a free five-question AI Wave Check that gives you your strongest AI opportunity and a practical first step.
+ 
+ If you want to try it, here it is:
+-https://otdaisurfer.surf/wave-check
++https://aisurfer.surf/wave-check
+ 
+ No pressure to buy anything. I’d genuinely love to know what result you get.
+ 
+@@ -155,7 +155,7 @@ It gives you an AI Opportunity Score, your Biggest Wave, and a practical first m
+ 
+ You can take it here:
+ 
+-https://otdaisurfer.surf/wave-check
++https://aisurfer.surf/wave-check
+ 
+ If you complete it, reply and tell me what your Biggest Wave was. I’d be happy to help you think through the next step.
+ 
+diff --git a/docs/launch/first-outreach-shortlist.md b/docs/launch/first-outreach-shortlist.md
+index 451dc3c..0e7a9d0 100644
+--- a/docs/launch/first-outreach-shortlist.md
++++ b/docs/launch/first-outreach-shortlist.md
+@@ -5,7 +5,7 @@ Use these as the first five personalized outreach drafts for the AI SURFER launc
+ Primary CTA for every contact:
+ 
+ **Free AI Wave Check**
+-https://otdaisurfer.surf/wave-check
++https://aisurfer.surf/wave-check
+ 
+ Do not promise results. Do not claim prior client outcomes. Keep the first message short and useful.
+ 
+@@ -31,7 +31,7 @@ For a business like a medspa, that could be customer questions, lead follow-up,
+ I built a free five-question AI Wave Check that shows the strongest opportunity and a practical first move.
+ 
+ If you’d like to try it:
+-https://otdaisurfer.surf/wave-check
++https://aisurfer.surf/wave-check
+ 
+ I’d be glad to hear what Biggest Wave it gives you.
+ 
+@@ -60,7 +60,7 @@ For home-service companies, one of the biggest opportunities is often faster lea
+ I built a free five-question AI Wave Check that helps identify which area is worth fixing first.
+ 
+ You can try it here:
+-https://otdaisurfer.surf/wave-check
++https://aisurfer.surf/wave-check
+ 
+ No pressure to buy anything. I’d genuinely be interested to see which opportunity it identifies for your business.
+ 
+@@ -89,7 +89,7 @@ For a dental practice, that might be routine patient questions, scheduling workf
+ I built a free five-question AI Wave Check that identifies the strongest opportunity and gives a practical first step.
+ 
+ If you’d like to try it:
+-https://otdaisurfer.surf/wave-check
++https://aisurfer.surf/wave-check
+ 
+ I’d be happy to help you interpret the result if you complete it.
+ 
+@@ -119,7 +119,7 @@ For roofing companies, that is often lead response, estimate follow-up, customer
+ I built a free five-question AI Wave Check that points to the strongest opportunity and the first move worth testing.
+ 
+ Here it is:
+-https://otdaisurfer.surf/wave-check
++https://aisurfer.surf/wave-check
+ 
+ If you try it, I’d love to know what Biggest Wave it gives 843 Roof.
+ 
+@@ -148,7 +148,7 @@ For landscaping and tree-service businesses, that can mean inquiry response, quo
+ I built a free five-question AI Wave Check that helps identify the first opportunity worth fixing.
+ 
+ You can start here:
+-https://otdaisurfer.surf/wave-check
++https://aisurfer.surf/wave-check
+ 
+ If you run it, I’d be glad to help make sense of the result.
+ 
+@@ -178,7 +178,7 @@ Hi {{NAME}}, just circling back in case this got buried.
+ The Free AI Wave Check only takes five questions and gives you the first AI opportunity worth looking at.
+ 
+ Here’s the link again:
+-https://otdaisurfer.surf/wave-check
++https://aisurfer.surf/wave-check
+ 
+ If it gives you a result you want help interpreting, send it my way and I’ll help you think through the next step.
+ 
+diff --git a/docs/launch/prospect-follow-up-playbook.md b/docs/launch/prospect-follow-up-playbook.md
+index b28df1f..c1f7be7 100644
+--- a/docs/launch/prospect-follow-up-playbook.md
++++ b/docs/launch/prospect-follow-up-playbook.md
+@@ -187,7 +187,7 @@ Absolutely 🌊
+ 
+ The easiest place to start is the Free AI Wave Check. It takes five questions and gives you the strongest opportunity, a practical first move, and the AI SURFER path that fits.
+ 
+-https://otdaisurfer.surf/wave-check
++https://aisurfer.surf/wave-check
+ 
+ Send me your Biggest Wave when you finish it and I’ll help you think through the next step.
+ 
+@@ -196,7 +196,7 @@ Send me your Biggest Wave when you finish it and I’ll help you think through t
+ Ocean Tide Drop AI SURFER helps small and local businesses find practical ways to use AI for things like lead follow-up, repetitive work, customer support, content, automation, and AI-search visibility.
+ 
+ The Free AI Wave Check is the easiest way to see which one matters most for your business:
+-https://otdaisurfer.surf/wave-check
++https://aisurfer.surf/wave-check
+ 
+ ### Asks "How much?"
+ 
+diff --git a/docs/superpowers/plans/2026-09-13-landing-page-funnel.md b/docs/superpowers/plans/2026-09-13-landing-page-funnel.md
+index f01ba08..c1c56fc 100644
+--- a/docs/superpowers/plans/2026-09-13-landing-page-funnel.md
++++ b/docs/superpowers/plans/2026-09-13-landing-page-funnel.md
+@@ -16,7 +16,7 @@
+ - Primary Wave Check CTAs target `/wave-check`.
+ - Pricing CTAs target `/pricing`.
+ - Members CTAs target `/members`.
+-- Do not hard-code `https://otdaisurfer.surf` for internal navigation.
++- Do not hard-code `https://aisurfer.surf` for internal navigation.
+ - The dominant action above the fold is `Get My Free AI Wave Check™`.
+ - No new Node backend, Firebase migration, Supabase schema, Stripe webhook, auth redesign, or Wave Check calculation rewrite in this phase.
+ - Preserve the existing product ecosystem, members experience, AI Fin launcher, approved homepage media, and reduced-motion support.
+@@ -48,7 +48,7 @@ it("makes the Free AI Wave Check the primary homepage conversion action", () =>
+   expect(html).toContain("Get My Free AI Wave Check™");
+   expect(html).toContain('data-funnel-cta="hero-wave-check"');
+   expect(html).toContain('href="/wave-check"');
+-  expect(html).not.toContain('href="https://otdaisurfer.surf/wave-check"');
++  expect(html).not.toContain('href="https://aisurfer.surf/wave-check"');
+ });
+ ```
+ 
+diff --git a/docs/superpowers/specs/2026-09-13-landing-page-funnel-design.md b/docs/superpowers/specs/2026-09-13-landing-page-funnel-design.md
+index e093c98..32c2f1c 100644
+--- a/docs/superpowers/specs/2026-09-13-landing-page-funnel-design.md
++++ b/docs/superpowers/specs/2026-09-13-landing-page-funnel-design.md
+@@ -161,7 +161,7 @@ Extraction is allowed only when it improves clarity; avoid component fragmentati
+ - primary Wave Check CTAs target `/wave-check`.
+ - pricing CTAs target `/pricing`.
+ - members CTAs target `/members`.
+-- do not hard-code `https://otdaisurfer.surf` for internal navigation.
++- do not hard-code `https://aisurfer.surf` for internal navigation.
+ - external links, phone links, and intentionally canonical public-site links may remain absolute where appropriate.
+ 
+ This removes unnecessary environment coupling and lets preview deployments behave correctly.
+diff --git a/functions/api/ai-fin/chat.test.ts b/functions/api/ai-fin/chat.test.ts
+index ca37a76..8c2447e 100644
+--- a/functions/api/ai-fin/chat.test.ts
++++ b/functions/api/ai-fin/chat.test.ts
+@@ -3,9 +3,9 @@ import { handleAiFinChat } from './chat';
+ 
+ describe('AI Fin runtime bindings', () => {
+   it('reports only the names of missing required bindings', async () => {
+-    const request = new Request('https://otdaisurfer.surf/api/ai-fin/chat', {
++    const request = new Request('https://aisurfer.surf/api/ai-fin/chat', {
+       method: 'POST',
+-      headers: { origin: 'https://otdaisurfer.surf', 'content-type': 'application/json' },
++      headers: { origin: 'https://aisurfer.surf', 'content-type': 'application/json' },
+       body: JSON.stringify({ mode: 'public', message: 'hello' }),
+     });
+     const env = { OPENAI_API_KEY: 'set', SUPABASE_URL: 'https://example.supabase.co' } as any;
+diff --git a/functions/api/ai-fin/chat.ts b/functions/api/ai-fin/chat.ts
+index 22fd801..1c0dca0 100644
+--- a/functions/api/ai-fin/chat.ts
++++ b/functions/api/ai-fin/chat.ts
+@@ -64,8 +64,8 @@ function allowedOrigins(env: AiFinPagesEnv): Set<string> {
+     .filter(Boolean);
+ 
+   return new Set([
+-    'https://otdaisurfer.surf',
+-    'https://www.otdaisurfer.surf',
++    'https://aisurfer.surf',
++    'https://www.aisurfer.surf',
+     ...configured,
+   ]);
+ }
+diff --git a/functions/api/launch-readiness.test.ts b/functions/api/launch-readiness.test.ts
+index ffb6373..6e7d74d 100644
+--- a/functions/api/launch-readiness.test.ts
++++ b/functions/api/launch-readiness.test.ts
+@@ -11,7 +11,7 @@ const env = {
+ };
+ 
+ function request(secret = "health-secret") {
+-  return new Request("https://otdaisurfer.surf/api/launch-readiness", {
++  return new Request("https://aisurfer.surf/api/launch-readiness", {
+     method: "POST",
+     headers: { Authorization: `Bearer ${secret}` },
+   });
+@@ -80,7 +80,7 @@ function readyFetch() {
+         after_completion: {
+           type: "redirect",
+           redirect: {
+-            url: "https://otdaisurfer.surf/wave-starter/success?session_id={CHECKOUT_SESSION_ID}",
++            url: "https://aisurfer.surf/wave-starter/success?session_id={CHECKOUT_SESSION_ID}",
+           },
+         },
+       }), {
+@@ -139,7 +139,7 @@ describe("production launch readiness", () => {
+ 
+ 
+   it("allows a verified owner Supabase session to run the readiness check", async () => {
+-    const ownerRequest = new Request("https://otdaisurfer.surf/api/launch-readiness", {
++    const ownerRequest = new Request("https://aisurfer.surf/api/launch-readiness", {
+       method: "POST",
+       headers: { Authorization: "Bearer owner-session-token" },
+     });
+@@ -174,7 +174,7 @@ describe("production launch readiness", () => {
+       throw new Error(`Unexpected URL: ${url}`);
+     });
+ 
+-    const memberRequest = new Request("https://otdaisurfer.surf/api/launch-readiness", {
++    const memberRequest = new Request("https://aisurfer.surf/api/launch-readiness", {
+       method: "POST",
+       headers: { Authorization: "Bearer member-session-token" },
+     });
+diff --git a/functions/api/site-health.test.ts b/functions/api/site-health.test.ts
+index e801c3b..54dc9a4 100644
+--- a/functions/api/site-health.test.ts
++++ b/functions/api/site-health.test.ts
+@@ -8,7 +8,7 @@ const env = {
+ };
+ 
+ function healthRequest(apiKey = "health-secret") {
+-  return new Request("https://otdaisurfer.surf/api/site-health", {
++  return new Request("https://aisurfer.surf/api/site-health", {
+     method: "POST",
+     headers: {
+       Authorization: `Bearer ${apiKey}`,
+@@ -40,7 +40,7 @@ describe("handleSiteHealth", () => {
+         "Content-Type": "application/json",
+       });
+       expect(JSON.parse(String(init?.body))).toEqual({
+-        url: "https://otdaisurfer.surf/",
++        url: "https://aisurfer.surf/",
+         formats: ["screenshot", "markdown", "accessibilityTree"],
+         gotoOptions: {
+           waitUntil: "networkidle2",
+@@ -91,7 +91,7 @@ describe("handleSiteHealth", () => {
+     expect(response.status).toBe(200);
+     await expect(response.json()).resolves.toMatchObject({
+       ok: true,
+-      target: "https://otdaisurfer.surf/",
++      target: "https://aisurfer.surf/",
+       status: "healthy",
+       browserMsUsed: 1480,
+       page: {
+diff --git a/functions/api/site-health.ts b/functions/api/site-health.ts
+index e22d567..9074974 100644
+--- a/functions/api/site-health.ts
++++ b/functions/api/site-health.ts
+@@ -1,4 +1,4 @@
+-const SITE_HEALTH_TARGET = "https://otdaisurfer.surf/";
++const SITE_HEALTH_TARGET = "https://aisurfer.surf/";
+ 
+ interface SiteHealthEnv {
+   CLOUDFLARE_ACCOUNT_ID?: string;
+diff --git a/functions/api/wave-starter-intake.test.ts b/functions/api/wave-starter-intake.test.ts
+index d00e5b7..d7f5975 100644
+--- a/functions/api/wave-starter-intake.test.ts
++++ b/functions/api/wave-starter-intake.test.ts
+@@ -8,7 +8,7 @@ const env = {
+ };
+ 
+ function makeRequest(overrides: Record<string, unknown> = {}) {
+-  return new Request("https://otdaisurfer.surf/api/wave-starter-intake", {
++  return new Request("https://aisurfer.surf/api/wave-starter-intake", {
+     method: "POST",
+     headers: { "Content-Type": "application/json" },
+     body: JSON.stringify({
+diff --git a/functions/api/wave-starter-session.test.ts b/functions/api/wave-starter-session.test.ts
+index 9dbc992..02801af 100644
+--- a/functions/api/wave-starter-session.test.ts
++++ b/functions/api/wave-starter-session.test.ts
+@@ -5,7 +5,7 @@ const env = { STRIPE_SECRET_KEY: "sk_live_test_only" };
+ 
+ function request(sessionId = "cs_live_abc123") {
+   return new Request(
+-    `https://otdaisurfer.surf/api/wave-starter-session?session_id=${sessionId}`,
++    `https://aisurfer.surf/api/wave-starter-session?session_id=${sessionId}`,
+   );
+ }
+ 
+diff --git a/functions/catchall-spa.test.ts b/functions/catchall-spa.test.ts
+index ee3ec7e..1f90a76 100644
+--- a/functions/catchall-spa.test.ts
++++ b/functions/catchall-spa.test.ts
+@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
+ import { onRequest } from "./[[path]]";
+ 
+ function request(path: string) {
+-  return new Request(`https://otdaisurfer.surf${path}`);
++  return new Request(`https://aisurfer.surf${path}`);
+ }
+ 
+ describe("Pages catch-all SPA fallback", () => {
+diff --git a/functions/route-status.test.ts b/functions/route-status.test.ts
+index 90ae07f..a9bb4ce 100644
+--- a/functions/route-status.test.ts
++++ b/functions/route-status.test.ts
+@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
+ import { handleRouteStatus } from "./route-status";
+ 
+ function request(path: string) {
+-  return new Request(`https://otdaisurfer.surf${path}`);
++  return new Request(`https://aisurfer.surf${path}`);
+ }
+ 
+ describe("handleRouteStatus", () => {
+diff --git a/index.html b/index.html
+index 3faed83..bfb4504 100644
+--- a/index.html
++++ b/index.html
+@@ -46,6 +46,9 @@
+ 
+       gtag('config', 'G-PB5GTDQHXT');
+     </script>
++
++    <!-- HubSpot tracking (portal 246905480, na2) -->
++    <script type="text/javascript" id="hs-script-loader" async defer src="https://js-na2.hs-scripts.com/246905480.js"></script>
+   </head>
+   <body>
+     <div id="root"></div>
+diff --git a/package.json b/package.json
+index 46bed04..426aa35 100644
+--- a/package.json
++++ b/package.json
+@@ -4,7 +4,7 @@
+   "type": "module",
+   "description": "AI Surfer Marketing Agency - A cinematic React + Vite experience",
+   "main": "index.html",
+-  "homepage": "https://otdaisurfer.surf",
++  "homepage": "https://aisurfer.surf",
+   "scripts": {
+     "dev": "vite",
+     "build": "vite build && node scripts/build-page-metadata.mjs",
+diff --git a/public/_headers b/public/_headers
+index 3c47de5..95e29ea 100644
+--- a/public/_headers
++++ b/public/_headers
+@@ -1,3 +1,2 @@
+ /*
+-  Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self' 'unsafe-inline' https://js.stripe.com https://www.googletagmanager.com https://www.google-analytics.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob: https:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.stripe.com https://checkout.stripe.com https://www.google-analytics.com; frame-src 'self' https://checkout.stripe.com https://js.stripe.com; media-src 'self' blob: https:; worker-src 'self' blob:; manifest-src 'self'; upgrade-insecure-requests;/*
+-  Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self' 'unsafe-inline' https://js.stripe.com https://www.googletagmanager.com https://www.google-analytics.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob: https:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.stripe.com https://checkout.stripe.com https://www.google-analytics.com; frame-src 'self' https://checkout.stripe.com https://js.stripe.com; media-src 'self' blob: https:; worker-src 'self' blob:; manifest-src 'self'; upgrade-insecure-requests;
+\ No newline at end of file
++  Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self' https://*.hsforms.com https://*.hubspot.com; script-src 'self' 'unsafe-inline' https://js.stripe.com https://www.googletagmanager.com https://www.google-analytics.com https://static.cloudflareinsights.com https://*.hs-scripts.com https://*.hs-analytics.net https://*.hs-banner.com https://*.hscollectedforms.net https://*.hsadspixel.net https://*.hsappstatic.net https://*.hubspot.com https://*.usemessages.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://*.hsappstatic.net; img-src 'self' data: blob: https:; font-src 'self' data: https://fonts.gstatic.com https://*.hsappstatic.net; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.stripe.com https://checkout.stripe.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://cloudflareinsights.com https://*.hubspot.com https://*.hubapi.com https://*.hs-analytics.net https://*.hs-banner.com https://*.hscollectedforms.net https://*.hsforms.com https://*.hsadspixel.net; frame-src 'self' https://checkout.stripe.com https://js.stripe.com https://*.hubspot.com https://*.hs-sites.com https://*.hs-sites-na2.com https://*.hsforms.com https://*.usemessages.com; media-src 'self' blob: https:; worker-src 'self' blob:; manifest-src 'self'; upgrade-insecure-requests;
+diff --git a/public/blog/building-ai-surfer-one-wave-at-a-time-episode-1/index.html b/public/blog/building-ai-surfer-one-wave-at-a-time-episode-1/index.html
+index 969edf0..dfcd3f0 100644
+--- a/public/blog/building-ai-surfer-one-wave-at-a-time-episode-1/index.html
++++ b/public/blog/building-ai-surfer-one-wave-at-a-time-episode-1/index.html
+@@ -1,5 +1,5 @@
+ <!doctype html>
+-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Building AI SURFER — One Wave at a Time: Episode 1 | Ocean Tide Drop AI SURFER</title><meta name="description" content="Follow Shannon&#x27;s personal journey of learning, creating, and building Ocean Tide Drop AI SURFER—one wave at a time."><link rel="canonical" href="https://aisurfer.surf/blog/building-ai-surfer-one-wave-at-a-time-episode-1/"><meta property="og:type" content="article"><meta property="og:title" content="Building AI SURFER — One Wave at a Time: Episode 1"><meta property="og:description" content="Follow Shannon&#x27;s personal journey of learning, creating, and building Ocean Tide Drop AI SURFER—one wave at a time."><meta property="og:url" content="https://aisurfer.surf/blog/building-ai-surfer-one-wave-at-a-time-episode-1/"><meta property="og:image" content="https://aisurfer.surf/ocean_tide_logo.png"><link rel="stylesheet" href="/blog/blog.css"><link rel="alternate" type="application/rss+xml" title="AI SURFER — Our Journey" href="/blog/feed.xml"></head><body><header><a class="header-logo" href="/" aria-label="Ocean Tide Drop AI SURFER home"><img src="/images/brand/ai-surfer-wide.webp" alt="Ocean Tide Drop AI SURFER — Ride the Wave, Grow with AI."></a><nav aria-label="Main"><a class="brand" href="/">🌊 Ocean Tide Drop AI SURFER</a><a href="/blog/">Our Journey</a><a href="/wave-check">Free AI Wave Check</a></nav></header><main id="main"><article><a href="/blog/">← Our Journey</a><p class="eyebrow">Episode 1</p><h1>Building AI SURFER — One Wave at a Time: Episode 1</h1><p class="byline"><time datetime="2026-10-25">October 25, 2026</time></p>
++<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Building AI SURFER — One Wave at a Time: Episode 1 | Ocean Tide Drop AI SURFER</title><meta name="description" content="Follow Shannon&#x27;s personal journey of learning, creating, and building Ocean Tide Drop AI SURFER—one wave at a time."><link rel="canonical" href="https://aisurfer.surf/blog/building-ai-surfer-one-wave-at-a-time-episode-1/"><meta property="og:type" content="article"><meta property="og:title" content="Building AI SURFER — One Wave at a Time: Episode 1"><meta property="og:description" content="Follow Shannon&#x27;s personal journey of learning, creating, and building Ocean Tide Drop AI SURFER—one wave at a time."><meta property="og:url" content="https://aisurfer.surf/blog/building-ai-surfer-one-wave-at-a-time-episode-1/"><meta property="og:image" content="https://aisurfer.surf/ocean_tide_logo.png"><link rel="stylesheet" href="/blog/blog.css"><link rel="alternate" type="application/rss+xml" title="AI SURFER — Our Journey" href="/blog/feed.xml"><script async src="https://www.googletagmanager.com/gtag/js?id=G-PB5GTDQHXT"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-PB5GTDQHXT');</script><script type="text/javascript" id="hs-script-loader" async defer src="https://js-na2.hs-scripts.com/246905480.js"></script></head><body><header><a class="header-logo" href="/" aria-label="Ocean Tide Drop AI SURFER home"><img src="/images/brand/ai-surfer-wide.webp" alt="Ocean Tide Drop AI SURFER — Ride the Wave, Grow with AI."></a><nav aria-label="Main"><a class="brand" href="/">🌊 Ocean Tide Drop AI SURFER</a><a href="/blog/">Our Journey</a><a href="/wave-check">Free AI Wave Check</a></nav></header><main id="main"><article><a href="/blog/">← Our Journey</a><p class="eyebrow">Episode 1</p><h1>Building AI SURFER — One Wave at a Time: Episode 1</h1><p class="byline"><time datetime="2026-10-25">October 25, 2026</time></p>
+ <h2>There&#x27;s a life behind the logo.</h2>
+ <p>Can a big dream become a small business? I&#x27;m building Ocean Tide Drop AI SURFER—and I&#x27;m taking you along to find out.</p>
+ <p>Some of the days I&#x27;ve spent building Ocean Tide Drop AI SURFER have also been days spent dealing with pain, living in a tent, and trying to keep my phone charged and connected. That&#x27;s part of this journey, too. Alongside all of that, I&#x27;ve been learning, creating products, and working on a business I care about. I want to share both parts with you: what I was going through, and what I was figuring out along the way. One piece of the story at a time.</p>
+diff --git a/public/blog/building-ai-surfer-one-wave-at-a-time-episode-2/index.html b/public/blog/building-ai-surfer-one-wave-at-a-time-episode-2/index.html
+index 4bb8d31..34f740a 100644
+--- a/public/blog/building-ai-surfer-one-wave-at-a-time-episode-2/index.html
++++ b/public/blog/building-ai-surfer-one-wave-at-a-time-episode-2/index.html
+@@ -1,5 +1,5 @@
+ <!doctype html>
+-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Giving the Dream a Name — Episode 2 | Ocean Tide Drop AI SURFER</title><meta name="description" content="Shannon shares how learning AI and building Ocean Tide Drop AI SURFER are turning a big dream into practical steps."><link rel="canonical" href="https://aisurfer.surf/blog/building-ai-surfer-one-wave-at-a-time-episode-2/"><meta property="og:type" content="article"><meta property="og:title" content="Giving the Dream a Name — Episode 2"><meta property="og:description" content="Shannon shares how learning AI and building Ocean Tide Drop AI SURFER are turning a big dream into practical steps."><meta property="og:url" content="https://aisurfer.surf/blog/building-ai-surfer-one-wave-at-a-time-episode-2/"><meta property="og:image" content="https://aisurfer.surf/ocean_tide_logo.png"><link rel="stylesheet" href="/blog/blog.css"><link rel="alternate" type="application/rss+xml" title="AI SURFER — Our Journey" href="/blog/feed.xml"></head><body><header><a class="header-logo" href="/" aria-label="Ocean Tide Drop AI SURFER home"><img src="/images/brand/ai-surfer-wide.webp" alt="Ocean Tide Drop AI SURFER — Ride the Wave, Grow with AI."></a><nav aria-label="Main"><a class="brand" href="/">🌊 Ocean Tide Drop AI SURFER</a><a href="/blog/">Our Journey</a><a href="/wave-check">Free AI Wave Check</a></nav></header><main id="main"><article><a href="/blog/">← Our Journey</a><p class="eyebrow">Building AI SURFER · Episode 2</p><h1>Giving the Dream a Name</h1><p class="byline">By Shannon · <time datetime="2026-11-16">November 16, 2026</time></p>
++<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Giving the Dream a Name — Episode 2 | Ocean Tide Drop AI SURFER</title><meta name="description" content="Shannon shares how learning AI and building Ocean Tide Drop AI SURFER are turning a big dream into practical steps."><link rel="canonical" href="https://aisurfer.surf/blog/building-ai-surfer-one-wave-at-a-time-episode-2/"><meta property="og:type" content="article"><meta property="og:title" content="Giving the Dream a Name — Episode 2"><meta property="og:description" content="Shannon shares how learning AI and building Ocean Tide Drop AI SURFER are turning a big dream into practical steps."><meta property="og:url" content="https://aisurfer.surf/blog/building-ai-surfer-one-wave-at-a-time-episode-2/"><meta property="og:image" content="https://aisurfer.surf/ocean_tide_logo.png"><link rel="stylesheet" href="/blog/blog.css"><link rel="alternate" type="application/rss+xml" title="AI SURFER — Our Journey" href="/blog/feed.xml"><script async src="https://www.googletagmanager.com/gtag/js?id=G-PB5GTDQHXT"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-PB5GTDQHXT');</script><script type="text/javascript" id="hs-script-loader" async defer src="https://js-na2.hs-scripts.com/246905480.js"></script></head><body><header><a class="header-logo" href="/" aria-label="Ocean Tide Drop AI SURFER home"><img src="/images/brand/ai-surfer-wide.webp" alt="Ocean Tide Drop AI SURFER — Ride the Wave, Grow with AI."></a><nav aria-label="Main"><a class="brand" href="/">🌊 Ocean Tide Drop AI SURFER</a><a href="/blog/">Our Journey</a><a href="/wave-check">Free AI Wave Check</a></nav></header><main id="main"><article><a href="/blog/">← Our Journey</a><p class="eyebrow">Building AI SURFER · Episode 2</p><h1>Giving the Dream a Name</h1><p class="byline">By Shannon · <time datetime="2026-11-16">November 16, 2026</time></p>
+ <p>In the first episode, I introduced the life behind the logo. This part is about the dream that keeps bringing me back to the work: Ocean Tide Drop AI SURFER.</p>
+ <p>For about a year and a half, I’ve been teaching myself AI, using free tools and resources and figuring things out as I go. One app, one question, one “why won’t this work?” at a time.</p>
+ <p>There’s a lot of learning tucked into that name. And there’s still a lot ahead.</p>
+diff --git a/public/blog/christmas-edition/index.html b/public/blog/christmas-edition/index.html
+index 968a34a..f65a0ef 100644
+--- a/public/blog/christmas-edition/index.html
++++ b/public/blog/christmas-edition/index.html
+@@ -14,7 +14,7 @@
+   <meta property="og:image:alt" content="AI Fin in a red scarf surfing past Christmas lights on the Charleston waterfront">
+   <link rel="stylesheet" href="/blog/blog.css">
+   <link rel="alternate" type="application/rss+xml" title="AI SURFER — Our Journey" href="/blog/feed.xml">
+-</head>
++<script async src="https://www.googletagmanager.com/gtag/js?id=G-PB5GTDQHXT"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-PB5GTDQHXT');</script><script type="text/javascript" id="hs-script-loader" async defer src="https://js-na2.hs-scripts.com/246905480.js"></script></head>
+ <body>
+   <header>
+     <a class="header-logo" href="/" aria-label="Ocean Tide Drop AI SURFER home"><img src="/images/brand/ai-surfer-wide.webp" alt="Ocean Tide Drop AI SURFER — Ride the Wave, Grow with AI."></a>
+diff --git a/public/blog/index.html b/public/blog/index.html
+index fbc4f05..5f4837c 100644
+--- a/public/blog/index.html
++++ b/public/blog/index.html
+@@ -1,5 +1,5 @@
+ <!doctype html>
+-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Our Journey | Ocean Tide Drop AI SURFER</title><meta name="description" content="Follow the building of Ocean Tide Drop AI SURFER, one wave at a time."><link rel="canonical" href="https://aisurfer.surf/blog/"><meta property="og:type" content="website"><meta property="og:title" content="Our Journey"><meta property="og:description" content="Follow the building of Ocean Tide Drop AI SURFER, one wave at a time."><meta property="og:url" content="https://aisurfer.surf/blog/"><meta property="og:image" content="https://aisurfer.surf/ocean_tide_logo.png"><link rel="stylesheet" href="/blog/blog.css"><link rel="alternate" type="application/rss+xml" title="AI SURFER — Our Journey" href="/blog/feed.xml"></head><body><header><a class="header-logo" href="/" aria-label="Ocean Tide Drop AI SURFER home"><img src="/images/brand/ai-surfer-wide.webp" alt="Ocean Tide Drop AI SURFER — Ride the Wave, Grow with AI."></a><nav aria-label="Main"><a class="brand" href="/">🌊 Ocean Tide Drop AI SURFER</a><a href="/blog/">Our Journey</a><a href="/wave-check">Free AI Wave Check</a></nav></header><main id="main"><div class="intro"><img class="logo" src="/images/brand/ai-surfer-round.webp" alt="Ocean Tide Drop AI SURFER"><p class="eyebrow">Our Journey</p><h1>There’s a life behind the logo.</h1><p class="lead">Building Ocean Tide Drop AI SURFER. The lessons, the work, and the next step—one wave at a time.</p></div>
++<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Our Journey | Ocean Tide Drop AI SURFER</title><meta name="description" content="Follow the building of Ocean Tide Drop AI SURFER, one wave at a time."><link rel="canonical" href="https://aisurfer.surf/blog/"><meta property="og:type" content="website"><meta property="og:title" content="Our Journey"><meta property="og:description" content="Follow the building of Ocean Tide Drop AI SURFER, one wave at a time."><meta property="og:url" content="https://aisurfer.surf/blog/"><meta property="og:image" content="https://aisurfer.surf/ocean_tide_logo.png"><link rel="stylesheet" href="/blog/blog.css"><link rel="alternate" type="application/rss+xml" title="AI SURFER — Our Journey" href="/blog/feed.xml"><script async src="https://www.googletagmanager.com/gtag/js?id=G-PB5GTDQHXT"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-PB5GTDQHXT');</script><script type="text/javascript" id="hs-script-loader" async defer src="https://js-na2.hs-scripts.com/246905480.js"></script></head><body><header><a class="header-logo" href="/" aria-label="Ocean Tide Drop AI SURFER home"><img src="/images/brand/ai-surfer-wide.webp" alt="Ocean Tide Drop AI SURFER — Ride the Wave, Grow with AI."></a><nav aria-label="Main"><a class="brand" href="/">🌊 Ocean Tide Drop AI SURFER</a><a href="/blog/">Our Journey</a><a href="/wave-check">Free AI Wave Check</a></nav></header><main id="main"><div class="intro"><img class="logo" src="/images/brand/ai-surfer-round.webp" alt="Ocean Tide Drop AI SURFER"><p class="eyebrow">Our Journey</p><h1>There’s a life behind the logo.</h1><p class="lead">Building Ocean Tide Drop AI SURFER. The lessons, the work, and the next step—one wave at a time.</p></div>
+ <section class="card journey-feature" aria-labelledby="christmas-edition">
+ <img class="journey-art" src="/images/journey/christmas-420.webp"
+   srcset="/images/journey/christmas-420.webp 420w, /images/journey/christmas-840.webp 840w"
+diff --git a/public/blog/our-story/index.html b/public/blog/our-story/index.html
+index e66577b..fce320f 100644
+--- a/public/blog/our-story/index.html
++++ b/public/blog/our-story/index.html
+@@ -1,5 +1,5 @@
+ <!doctype html>
+-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>There’s a Life Behind the Logo | Ocean Tide Drop AI SURFER</title><meta name="description" content="The personal story of learning, creating, and building Ocean Tide Drop AI SURFER, one wave at a time."><link rel="canonical" href="https://aisurfer.surf/blog/our-story/"><meta property="og:type" content="article"><meta property="og:title" content="There’s a Life Behind the Logo"><meta property="og:description" content="The personal story of learning, creating, and building Ocean Tide Drop AI SURFER, one wave at a time."><meta property="og:url" content="https://aisurfer.surf/blog/our-story/"><meta property="og:image" content="https://aisurfer.surf/ocean_tide_logo.png"><link rel="stylesheet" href="/blog/blog.css"><link rel="alternate" type="application/rss+xml" title="AI SURFER — Our Journey" href="/blog/feed.xml"></head><body><header><a class="header-logo" href="/" aria-label="Ocean Tide Drop AI SURFER home"><img src="/images/brand/ai-surfer-wide.webp" alt="Ocean Tide Drop AI SURFER — Ride the Wave, Grow with AI."></a><nav aria-label="Main"><a class="brand" href="/">🌊 Ocean Tide Drop AI SURFER</a><a href="/blog/">Our Journey</a><a href="/wave-check">Free AI Wave Check</a></nav></header><main id="main"><article><a href="/blog/">← Our Journey</a><p class="eyebrow">The beginning</p><h1>There’s a Life Behind the Logo</h1><p class="byline"><em>Building Ocean Tide Drop AI SURFER — One Wave at a Time</em></p>
++<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>There’s a Life Behind the Logo | Ocean Tide Drop AI SURFER</title><meta name="description" content="The personal story of learning, creating, and building Ocean Tide Drop AI SURFER, one wave at a time."><link rel="canonical" href="https://aisurfer.surf/blog/our-story/"><meta property="og:type" content="article"><meta property="og:title" content="There’s a Life Behind the Logo"><meta property="og:description" content="The personal story of learning, creating, and building Ocean Tide Drop AI SURFER, one wave at a time."><meta property="og:url" content="https://aisurfer.surf/blog/our-story/"><meta property="og:image" content="https://aisurfer.surf/ocean_tide_logo.png"><link rel="stylesheet" href="/blog/blog.css"><link rel="alternate" type="application/rss+xml" title="AI SURFER — Our Journey" href="/blog/feed.xml"><script async src="https://www.googletagmanager.com/gtag/js?id=G-PB5GTDQHXT"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-PB5GTDQHXT');</script><script type="text/javascript" id="hs-script-loader" async defer src="https://js-na2.hs-scripts.com/246905480.js"></script></head><body><header><a class="header-logo" href="/" aria-label="Ocean Tide Drop AI SURFER home"><img src="/images/brand/ai-surfer-wide.webp" alt="Ocean Tide Drop AI SURFER — Ride the Wave, Grow with AI."></a><nav aria-label="Main"><a class="brand" href="/">🌊 Ocean Tide Drop AI SURFER</a><a href="/blog/">Our Journey</a><a href="/wave-check">Free AI Wave Check</a></nav></header><main id="main"><article><a href="/blog/">← Our Journey</a><p class="eyebrow">The beginning</p><h1>There’s a Life Behind the Logo</h1><p class="byline"><em>Building Ocean Tide Drop AI SURFER — One Wave at a Time</em></p>
+ <p>I didn’t start Ocean Tide Drop AI SURFER knowing how to build a website, connect systems, or turn an idea into a business.</p>
+ <p>I started with a dream—and a whole lot to learn.</p>
+ <p>For about a year and a half, I’ve been teaching myself AI. Moving from one app to another, one account to another, trying to figure out what worked and how to put it all together.</p>
+diff --git a/public/episodes/index.html b/public/episodes/index.html
+index 0817786..3f08105 100644
+--- a/public/episodes/index.html
++++ b/public/episodes/index.html
+@@ -1,4 +1,4 @@
+ <!doctype html>
+-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AI SURFER Episodes | Ocean Tide Drop</title><meta name="description" content="Watch AI Fin’s coastal Christmas adventures and the Ocean Tide Drop AI SURFER commercial series."><meta property="og:url" content="https://aisurfer.surf/episodes/"><meta property="og:title" content="AI SURFER Episodes"><meta property="og:image" content="https://aisurfer.surf/episodes/media/winter-wave.webp"><link rel="canonical" href="https://aisurfer.surf/episodes/"><link rel="stylesheet" href="/episodes/series.css"></head>
++<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AI SURFER Episodes | Ocean Tide Drop</title><meta name="description" content="Watch AI Fin’s coastal Christmas adventures and the Ocean Tide Drop AI SURFER commercial series."><meta property="og:url" content="https://aisurfer.surf/episodes/"><meta property="og:title" content="AI SURFER Episodes"><meta property="og:image" content="https://aisurfer.surf/episodes/media/winter-wave.webp"><link rel="canonical" href="https://aisurfer.surf/episodes/"><link rel="stylesheet" href="/episodes/series.css"><script async src="https://www.googletagmanager.com/gtag/js?id=G-PB5GTDQHXT"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-PB5GTDQHXT');</script><script type="text/javascript" id="hs-script-loader" async defer src="https://js-na2.hs-scripts.com/246905480.js"></script></head>
+ <body><header><a href="/" id="home">Ocean Tide Drop · AI SURFER</a><label>🌐 <select aria-label="Language / Idioma / Langue / Sprache" id="language"><option value="en">English</option><option value="es">Español</option><option value="fr">Français</option><option value="pt-BR">Português (Brasil)</option><option value="de">Deutsch</option></select></label></header>
+ <main><h1>AI SURFER <em id="series">Episodes</em></h1><section class="feature"><video controls playsinline preload="none" id="player"></video><div><p id="number"></p><h2 id="title"></h2><p id="edition"></p><a class="cta" id="wave" href="/wave-check">Free AI Wave Check →</a></div></section><nav id="list" aria-label="Episodes"></nav></main><script type="module" src="/episodes/series.js"></script></body></html>
+diff --git a/src/RouterApp.test.tsx b/src/RouterApp.test.tsx
+index 0cc8a1a..fda6ff3 100644
+--- a/src/RouterApp.test.tsx
++++ b/src/RouterApp.test.tsx
+@@ -60,7 +60,7 @@ describe("shared site branding", () => {
+     expect(html).toContain("Start My Free AI Wave Check™");
+     expect(html).toContain('data-funnel-cta="hero-wave-check"');
+     expect(html).toContain('href="/wave-check"');
+-    expect(html).not.toContain('href="https://otdaisurfer.surf/wave-check"');
++    expect(html).not.toContain('href="https://aisurfer.surf/wave-check"');
+   });
+ 
+   it("explains the Wave Check path from assessment to implementation", () => {
+diff --git a/src/components/liveWaveCheckLinks.test.ts b/src/components/liveWaveCheckLinks.test.ts
+index 9a6611d..681d452 100644
+--- a/src/components/liveWaveCheckLinks.test.ts
++++ b/src/components/liveWaveCheckLinks.test.ts
+@@ -9,6 +9,6 @@ describe("live Wave Check links", () => {
+     const source = readFileSync(new URL(relativePath, import.meta.url), "utf8");
+ 
+     expect(source).toContain("/wave-check");
+-    expect(source).not.toContain("https://otdaisurfer.surf/wave-check");
++    expect(source).not.toContain("https://aisurfer.surf/wave-check");
+   });
+ });
+diff --git a/src/pages/auth/Login.test.tsx b/src/pages/auth/Login.test.tsx
+index 391c472..17a8d4b 100644
+--- a/src/pages/auth/Login.test.tsx
++++ b/src/pages/auth/Login.test.tsx
+@@ -76,7 +76,7 @@ describe("Login return navigation", () => {
+       container.querySelector("form")?.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+       await new Promise((resolve) => setTimeout(resolve, 0));
+     });
+-    expect(authMocks.resetPasswordForEmail).toHaveBeenCalledWith("surfer@example.com", { redirectTo: "https://otdaisurfer.surf/reset-password" });
++    expect(authMocks.resetPasswordForEmail).toHaveBeenCalledWith("surfer@example.com", { redirectTo: "https://aisurfer.surf/reset-password" });
+     await act(async () => root.unmount());
+   });
+ 
+diff --git a/src/pages/auth/Login.tsx b/src/pages/auth/Login.tsx
+index 4370724..3a9898b 100644
+--- a/src/pages/auth/Login.tsx
++++ b/src/pages/auth/Login.tsx
+@@ -6,7 +6,7 @@ import { buildAuthRedirectUrl, safeAuthReturnPath } from "./authReturn";
+ 
+ const AUTH_RETURN_PATH_KEY = "ai-surfer:auth-return-path";
+ const AEO_CHECKOUT_CONTEXT_KEY = "ai-surfer:aeo-checkout-context";
+-const LIVE_SITE_ORIGIN = "https://otdaisurfer.surf";
++const LIVE_SITE_ORIGIN = "https://aisurfer.surf";
+ 
+ export default function Login() {
+   const navigate = useNavigate();
+diff --git a/src/pages/auth/authReturn.test.ts b/src/pages/auth/authReturn.test.ts
+index 7da7317..9db5547 100644
+--- a/src/pages/auth/authReturn.test.ts
++++ b/src/pages/auth/authReturn.test.ts
+@@ -3,14 +3,14 @@ import { buildAuthRedirectUrl, safeAuthReturnPath } from "./authReturn";
+ 
+ describe("AEO checkout auth return", () => {
+   it("keeps the paid AEO checkout as a safe post-auth destination", () => {
+-    expect(safeAuthReturnPath("/audit/checkout", "https://otdaisurfer.surf")).toBe("/audit/checkout");
++    expect(safeAuthReturnPath("/audit/checkout", "https://aisurfer.surf")).toBe("/audit/checkout");
+   });
+ 
+   it("preserves the paid audit intake session after authentication", () => {
+     expect(
+       safeAuthReturnPath(
+         "/audit/intake?session_id=cs_live_example",
+-        "https://otdaisurfer.surf",
++        "https://aisurfer.surf",
+       ),
+     ).toBe("/audit/intake?session_id=cs_live_example");
+   });
+@@ -19,25 +19,25 @@ describe("AEO checkout auth return", () => {
+     expect(
+       safeAuthReturnPath(
+         "/audit/report/order-123",
+-        "https://otdaisurfer.surf",
++        "https://aisurfer.surf",
+       ),
+     ).toBe("/audit/report/order-123");
+   });
+ 
+   it("rejects an external return destination", () => {
+     expect(
+-      safeAuthReturnPath("https://example.com/steal", "https://otdaisurfer.surf"),
++      safeAuthReturnPath("https://example.com/steal", "https://aisurfer.surf"),
+     ).toBe("/members");
+   });
+ 
+   it("encodes the checkout destination into the signup confirmation redirect", () => {
+     expect(
+       buildAuthRedirectUrl(
+-        "https://otdaisurfer.surf",
++        "https://aisurfer.surf",
+         "/audit/checkout",
+       ),
+     ).toBe(
+-      "https://otdaisurfer.surf/login?returnTo=%2Faudit%2Fcheckout",
++      "https://aisurfer.surf/login?returnTo=%2Faudit%2Fcheckout",
+     );
+   });
+ });
+diff --git a/src/server/security.ts b/src/server/security.ts
+index 0161197..1766cee 100644
+--- a/src/server/security.ts
++++ b/src/server/security.ts
+@@ -1,8 +1,8 @@
+ import type { NextFunction, Request, Response } from "express";
+ 
+ const DEFAULT_ALLOWED_ORIGINS = [
+-  "https://otdaisurfer.surf",
+-  "https://www.otdaisurfer.surf",
++  "https://aisurfer.surf",
++  "https://www.aisurfer.surf",
+   "http://localhost:5173",
+   "http://localhost:3000",
+   "http://localhost:3001",
+diff --git a/src/worker/index.ts b/src/worker/index.ts
+index 3ac604f..f15753d 100644
+--- a/src/worker/index.ts
++++ b/src/worker/index.ts
+@@ -6,11 +6,11 @@ interface Env {
+   BROWSER: BrowserRunBinding;
+ }
+ 
+-const allowedHosts = new Set(["otdaisurfer.surf", "www.otdaisurfer.surf"]);
++const allowedHosts = new Set(["aisurfer.surf", "www.aisurfer.surf"]);
+ 
+ function resolveTarget(request: Request): URL | Response {
+   const requestUrl = new URL(request.url);
+-  const rawTarget = requestUrl.searchParams.get("url") || "https://otdaisurfer.surf/";
++  const rawTarget = requestUrl.searchParams.get("url") || "https://aisurfer.surf/";
+ 
+   let target: URL;
+   try {
+@@ -58,7 +58,7 @@ export default {
+     return Response.json(
+       {
+         service: "AI SURFER Browser Run",
+-        routes: ["GET /health", "GET /screenshot?url=https://otdaisurfer.surf/"],
++        routes: ["GET /health", "GET /screenshot?url=https://aisurfer.surf/"],
+       },
+       { status: 200 },
+     );
+diff --git a/tests/apiSecurityEndpoints.test.ts b/tests/apiSecurityEndpoints.test.ts
+index 6dd1c72..c2b445b 100644
+--- a/tests/apiSecurityEndpoints.test.ts
++++ b/tests/apiSecurityEndpoints.test.ts
+@@ -40,7 +40,7 @@ describe("AI SURFER API security and routing", () => {
+     process.env.NODE_ENV = "test";
+     process.env.AI_SURFER_API_KEY = "test-secret";
+     process.env.AI_SURFER_REQUIRE_API_KEY = "true";
+-    process.env.AI_SURFER_ALLOWED_ORIGINS = "https://otdaisurfer.surf";
++    process.env.AI_SURFER_ALLOWED_ORIGINS = "https://aisurfer.surf";
+     process.env.AI_SURFER_RATE_LIMIT = "20";
+     process.env.AI_SURFER_RATE_WINDOW_SECONDS = "60";
+   });
+@@ -119,13 +119,13 @@ describe("AI SURFER API security and routing", () => {
+ 
+     const response = await fetch(`${started.baseUrl}/api/dashboard`, {
+       headers: {
+-        Origin: "https://otdaisurfer.surf",
++        Origin: "https://aisurfer.surf",
+         "X-AI-Surfer-Key": "test-secret",
+       },
+     });
+ 
+     expect(response.status).toBe(200);
+-    expect(response.headers.get("access-control-allow-origin")).toBe("https://otdaisurfer.surf");
++    expect(response.headers.get("access-control-allow-origin")).toBe("https://aisurfer.surf");
+   });
+ 
+   it("fails closed when API protection is required but the key is missing", async () => {
+-- 
+2.43.0
+
